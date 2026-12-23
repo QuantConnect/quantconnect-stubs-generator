@@ -37,7 +37,7 @@ def main():
     generated_dir.mkdir(parents=True, exist_ok=True)
 
     ensure_repository_up_to_date("QuantConnect/Lean", lean_dir)
-    ensure_repository_up_to_date("dotnet/runtime", runtime_dir)
+    ensure_repository_up_to_date("dotnet/runtime", runtime_dir, RUNTIME_COMMIT)
 
     if stubs_dir.exists():
         shutil.rmtree(stubs_dir)

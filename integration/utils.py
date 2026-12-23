@@ -18,6 +18,8 @@ import sys
 from importlib.util import find_spec
 from pathlib import Path
 
+RUNTIME_COMMIT = (Path(__file__).absolute().parent.parent / "dotnet-runtime-commit.txt").read_text().strip()
+
 def fail(msg):
     print(msg, file=sys.stderr)
     sys.exit(1)
@@ -41,8 +43,13 @@ def ensure_command_availability(command):
         fail(f"{command} is not available")
 
 
-def ensure_repository_up_to_date(repo, repo_dir):
-    if repo_dir.exists():
+def ensure_repository_up_to_date(repo, repo_dir, commit=None):
+    if commit is not None:
+        if (not run_command(["git", "init", "--quiet", repo_dir]) or
+            not run_command(["git", "fetch", "--depth", "1", f"https://github.com/{repo}.git", commit], cwd=repo_dir) or
+            not run_command(["git", "checkout", "--detach", commit], cwd=repo_dir)):
+            fail(f"Could not check out {commit} of {repo}")
+    elif repo_dir.exists():
         if not run_command(["git", "pull"], cwd=repo_dir):
             fail(f"Could not pull {repo}")
     else:
